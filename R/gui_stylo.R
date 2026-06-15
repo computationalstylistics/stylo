@@ -1,10 +1,5 @@
 
 
-#config_write = function(x, file) {
-#  #dput(x, file = file)
-#	cat("configi will go here:\n", file = file)
-#}
-
 
 
 #############################################################
@@ -448,6 +443,11 @@ sampling_server = function(id, config, reset_trigger) {
 
 
 
+#############################################################
+#
+# the GUI module for OUTPUT
+#
+#############################################################
 
 output_ui = function(id, config) {
 	ns = NS(id)
@@ -674,6 +674,11 @@ output_server = function(id, config, reset_trigger) {
 
 
 
+#############################################################
+#
+# the GUI main module, to put it all together
+#
+#############################################################
 
 make_ui = function(config) {
 	fluidPage(
@@ -690,6 +695,31 @@ make_ui = function(config) {
 				helpText("You're welcome to push the 'Run' button at any time, but we encourage you to explore the options below. In some cases – perhaps in most cases – it is advisable to tweak the default options so that your settings are tailored to the corpus you are going to analyze."),
 
 				br(), br(),
+
+
+tags$h5("Working directory"),
+
+helpText(
+    "Examples: ~/corpus  or  C:/Users/Anna/Documents/corpus"
+),
+
+textInput(
+    "working_dir",
+    label = NULL,
+    placeholder = "Paste or type a folder path here",
+    value = getwd(),
+    width = "100%"
+),
+
+actionButton(
+    "set_wd",
+    "Set working directory",
+    class = "btn-secondary",
+    width = "100%"
+),
+
+br(), br(),
+
 
 				actionButton(
 					"run_btn", 
@@ -846,6 +876,45 @@ make_server = function(config_default_values) {
 		# reporter
 		reporter = make_reporter(session)
 
+
+# working directory storage
+current_wd = reactiveVal(getwd())
+
+
+observeEvent(input$set_wd, {
+
+    new_dir = trimws(input$working_dir)
+
+    if (!dir.exists(new_dir)) {
+
+        reporter(
+            paste("Directory does not exist:", new_dir),
+            type = "error"
+        )
+
+        return(NULL)
+    }
+
+    tryCatch({
+
+        setwd(new_dir)
+
+        current_wd(normalizePath(new_dir))
+
+        reporter(
+            paste("Working directory set to:", normalizePath(new_dir))
+        )
+
+    }, error = function(e) {
+
+        reporter(
+            paste("Could not set working directory:", e$message),
+            type = "error"
+        )
+    })
+})
+
+
 		# result storage
 		computed_data = reactiveVal(NULL)
 
@@ -863,6 +932,9 @@ make_server = function(config_default_values) {
 				     output_params()
 				)
 			)
+
+
+setwd(current_wd())
 
 			# inject reporter to use it later
 			# active_params$reporter <- reporter
