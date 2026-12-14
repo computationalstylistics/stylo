@@ -2,6 +2,24 @@
 
 
 
+
+make_reporter = function(session = NULL) {
+
+	if (!is.null(session)) {
+		function(msg, type = "message") {
+			showNotification(msg, type = type, duration = 3)
+		}
+	} else {
+		function(msg, type = "message") {
+			message(sprintf("[%s] %s", type, msg))
+		}
+	}
+}
+
+
+
+
+
 #############################################################
 #
 # the GUI module for LANGUAGE
@@ -12,7 +30,7 @@ language_ui = function(id, config) {
 	ns = NS(id)
 
 	tagList(
-		tags$h4("Input"),
+		#tags$h4("Input"),
 		helpText("A few simple tokenizers are listed below. Pick 'Generic' for any language that is not listed. Please make sure your texts are in Unicode.", tags$a("(Read more)", href = "https://computationalstylistics.github.io/blog/stylo_and_languages/", target = "_blank")),
 
 		selectInput(
@@ -87,7 +105,7 @@ features_ui = function(id, config) {
 	ns = NS(id)
 
 	tagList(
-		tags$h4("Features"),
+		#tags$h4("Features"),
 		helpText("Different text units can be used as countable features. Here, please choose between words or characters. Word 1-grams splits the text into single words, and turns them into frequencies: this is the most intuivive, entry-level solution. This said, why not explorig other features, say character 3-grams?"),
 
 
@@ -249,7 +267,7 @@ statistics_ui = function(id, config) {
 	ns = NS(id)
 
 	tagList(
-		tags$h4("Statistics"),
+		#tags$h4("Statistics"),
 
 		helpText("While lots of documentation on cluster analysis, PCA and MDS can be found online, both bootstrap consensus methods are introduced specifically to compare text similarities. See ", tags$a("here", href = "https://computationalstylistics.github.io/projects/bootstrap-networks/", target = "_blank"), "for a brief overview."),
 		
@@ -268,47 +286,7 @@ statistics_ui = function(id, config) {
 
 
 		conditionalPanel(
-			condition = sprintf("input['%s'] == 'PCA'",ns("analysis_type")),
-
-			radioButtons(
-				ns("pca_scaling"), "Scale the features",
-				choices = c(
-					"correlation table" = "PCR",
-					"covariance table" = "PCV"
-					),
-				selected = config$analysis.type
-				)
-			),
-
-		conditionalPanel(
-			condition = sprintf("input['%s'] == 'BCT'",ns("analysis_type")),
-			numericInput(
-				ns("consensus_strength"),
-				"Consensus strength",
-				value = config$consensus.strength,
-				min = 0, max = 1, step = 0.01
-				)
-			),
-
-#		conditionalPanel(
-#			condition = sprintf("input['%s'] == 'BCN'",ns("consensus_network")),
-#			numericInput(
-#				ns("consensus_strength"),
-#				"Consensus strength",
-#				value = config$consensus.strength,
-#				min = 0, max = 1, step = 0.01
-#				)
-#			),
-
-		hr(),
-
-		# --- Distance ---
-		tags$h5("Distance measure"),
-
-
-
-		conditionalPanel(
-			condition = sprintf("input['%s'] != 'PCA'",ns("analysis_type")),
+			condition = sprintf("input['%s'] != 'PCA'", ns("analysis_type")),
 
 			selectInput(
 				ns("distance_measure"),
@@ -328,6 +306,43 @@ statistics_ui = function(id, config) {
 				selected = config$distance.measure
 			)
 		),
+
+		conditionalPanel(
+			condition = sprintf("input['%s'] == 'PCA'", ns("analysis_type")),
+
+			checkboxInput(
+				ns("pca_scaling"), "Scale the features",
+				value = config$pca_scaling
+				)
+			),
+
+		conditionalPanel(
+			condition = sprintf("input['%s'] == 'BCT'", ns("analysis_type")),
+			numericInput(
+				ns("consensus_strength"),
+				"Consensus strength",
+				value = config$consensus.strength,
+				min = 0, max = 1, step = 0.1
+				)
+			),
+
+#		conditionalPanel(
+#			condition = sprintf("input['%s'] == 'BCN'", ns("consensus_network")),
+#			numericInput(
+#				ns("consensus_strength"),
+#				"Consensus strength",
+#				value = config$consensus.strength,
+#				min = 0, max = 1, step = 0.01
+#				)
+#			),
+
+		#hr(),
+
+		# --- Distance ---
+		#tags$h5("Distance measure"),
+
+
+
 	)
 }
 
@@ -343,8 +358,9 @@ statistics_server = function(id, config, reset_trigger) {
 				value = config$consensus.strength)
 			updateSelectInput(session, "distance_measure",
 				selected = config$distance.measure)
-			updateRadioButtons(session, "pca_scaling",
-				selected = config$analysis.type)
+			updateCheckboxInput(session, "pca_scaling",
+				value = config$pca_scaling
+			)
 		})
 
 
@@ -352,7 +368,8 @@ statistics_server = function(id, config, reset_trigger) {
 			list(
 			     analysis.type = input$analysis_type,
 			     consensus.strength = input$consensus_strength,
-			     distance.measure = input$distance_measure
+			     distance.measure = input$distance_measure,
+			     pca_scaling = input$pca_scaling
 			)
 		})
 	})
@@ -373,7 +390,7 @@ sampling_ui = function(id, config) {
 	ns = NS(id)
 
 	tagList(
-		tags$h4("Sampling"),
+		#tags$h4("Sampling"),
 
 		radioButtons(
 			ns("sampling_mode"), NULL,
@@ -453,7 +470,7 @@ output_ui = function(id, config) {
 	ns = NS(id)
 
 	tagList(
-		tags$h4("Output"),
+		#tags$h4("Output"),
 
 		# --- GLOBAL APPEARANCE ---
 		tags$h5("Appearance"),
@@ -461,7 +478,8 @@ output_ui = function(id, config) {
 		radioButtons(
 			ns("colors"), "Color mode:",
 			choices = c(
-				"Color" = "colors",
+				"Color (original)" = "colors",
+				"Color (modern)" = "colors_gdoc",
 				"Grayscale" = "greyscale",
 				"Black & White" = "black"
 				),
@@ -554,7 +572,7 @@ output_ui = function(id, config) {
 				"Technical" = "technical",
 				"Symbols" = "symbols"
 				),
-			selected = NULL#config$pca.visual.flavour
+			selected = config$pca.visual.flavour
 			),
 
 		hr(),
@@ -566,21 +584,6 @@ output_ui = function(id, config) {
 			ns("horizontal"),
 			"Horizontal dendrogram",
 			value = config$dendrogram.layout.horizontal
-			),
-		checkboxInput(
-			ns("save_tables"),
-			"Save distance tables",
-			value = config$save.distance.tables
-			),
-		checkboxInput(
-			ns("save_features"),
-			"Save analyzed features",
-			value = config$save.analyzed.features
-			),
-		checkboxInput(
-			ns("save_freqs"),
-			"Save frequency tables",
-			value = config$save.analyzed.freqs
 			),
 	)
 }
@@ -617,12 +620,6 @@ output_server = function(id, config, reset_trigger) {
 				selected = config$pca.visual.flavour)
 			updateCheckboxInput(session, "horizontal",
 				value = config$dendrogram.layout.horizontal)
-			updateCheckboxInput(session, "save_tables",
-				value = config$save.distance.tables)
-			updateCheckboxInput(session, "save_features",
-				value = config$save.analyzed.features)
-			updateCheckboxInput(session, "save_freqs",
-				value = config$save.analyzed.freqs)
 			})
 
 
@@ -653,10 +650,7 @@ output_server = function(id, config, reset_trigger) {
 			       add.to.margins = input$margins,
 			       label.offset = input$label_offset,
 			       pca.visual.flavour = input$pca_flavour,
-			       dendrogram.layout.horizontal = input$horizontal,
-			       save.distance.tables = input$save_tables,
-			       save.analyzed.features = input$save_features,
-			       save.analyzed.freqs = input$save_freqs
+			       dendrogram.layout.horizontal = input$horizontal
 			       ),
 			  write_flags
 			)
@@ -667,9 +661,266 @@ output_server = function(id, config, reset_trigger) {
 
 
 
+#############################################################
+#
+# the GUI module for WORKSPACE
+#
+#############################################################
+
+workspace_ui = function(id, config) {
+	ns = NS(id)
+
+	tagList(
+		#tags$h4("Workspace"),
+
+		# --- Loading existing files ---
+		checkboxInput(
+			      ns("use_existing_frequencies"),
+			      "Use existing frequencies",
+			      value = config$use.existing.freq.tables
+			      ),
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("use_existing_frequencies")
+						     ),
+				 textInput(
+					   ns("use_freqs_filename"),
+					   NULL,
+					   value = config$use_freqs_filename %||% "",
+					   placeholder = "coming_soon.txt",
+					   width = "100%"
+					   ),
+				 ),
+		checkboxInput(
+			      ns("use_existing_features"),
+			      "Use existing features",
+			      value = config$use.existing.wordlist
+			      ),
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("use_existing_features")
+						     ),
+				 textInput(
+					   ns("use_features_filename"),
+					   NULL,
+					   value = config$use_features_filename %||% "",
+					   placeholder = "coming_soon.txt",
+					   width = "100%"
+					   ),
+				 ),
 
 
 
+		# --- File-saving toggles ---
+		checkboxInput(
+			      ns("save_analyzed_freqs"),
+			      "Save frequency tables",
+			      value = config$save.analyzed.freqs
+			      ),
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("save_analyzed_freqs")
+						     ),
+				 textInput(
+					   ns("freqs_filename"),
+					   NULL,
+					   value = config$freqs_filename %||% "",
+					   placeholder = "coming_soon.txt",
+					   width = "100%"
+					   ),
+				 ),	checkboxInput(
+			      ns("save_analyzed_features"),
+			      "Save analyzed features",
+			      value = config$save.analyzed.features
+			      ),
+		
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("save_analyzed_features")
+						     ),
+				 textInput(
+					   ns("features_filename"),
+					   NULL,
+					   value = config$features_filename %||% "",
+					   placeholder = "coming_soon.txt",
+					   width = "100%"
+					   ),
+				 ),
+
+		checkboxInput(
+			      ns("save_distance_tables"),
+			      "Save distance tables",
+			      value = config$save.distance.tables
+			      ),
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("save_distance_tables")
+						     ),
+				 textInput(
+					   ns("distance_filename"),
+					   NULL,
+					   value = config$distance_filename %||% "",
+					   placeholder = "coming_soon.txt",
+					   width = "100%"
+					   ),
+				 ),
+
+
+		# --- Config file ---
+		checkboxInput(
+			      ns("save_config"),
+			      "Save config",
+			      value = config$save_config
+			      ),
+
+		conditionalPanel(
+				 condition = sprintf(
+						     "input['%s'] === true",
+						     ns("save_config")
+						     ),
+				 textInput(
+					   ns("config_filename"),
+					   NULL,
+					   value = config$config_filename %||% "",
+					   placeholder = "config_stylo.R",
+					   width = "100%"
+					   ),
+				 checkboxInput(
+					       ns("concise_config"),
+					       "Zen-mode config",
+					       value = config$concise_config
+					       )
+				 ),
+
+		helpText("Setting your working directory when the script is already running, might not be optimal. Yet still, it is possible to change your directory by using the options below."),
+
+		br(), br(),
+
+		textInput(
+			  ns("working_dir"),
+			  label = NULL,
+			  placeholder = "Paste or type a folder path here",
+			  value = getwd(),
+			  width = "100%"
+			  ),
+
+		actionButton(
+			     ns("set_wd"),
+			     "Set working directory",
+			     class = "btn-secondary",
+			     width = "100%"
+		),
+
+		br(), br(),
+		
+		helpText("Whenever lost, revert to default settings by clicking the button below."),
+
+		br(), br(),
+
+		actionButton(
+			     ns("reset_all"),
+			     "Reset settings",
+			     class = "btn-primary",
+			     width = "100%"
+		)
+	)
+}
+
+
+workspace_server = function(id, config, reset_trigger, reporter) {
+	moduleServer(id, function(input, output, session) {
+
+
+		# working directory storage
+		current_wd = reactiveVal(getwd())
+
+		observeEvent(input$set_wd, {
+				     new_dir = trimws(input$working_dir)
+
+				     if (!dir.exists(new_dir)) {
+					     reporter(
+						      paste("Directory does not exist:", new_dir),
+						      type = "error"
+					     )
+					     return(NULL)
+				     }
+
+				     tryCatch({
+					     setwd(new_dir)
+					     current_wd(normalizePath(new_dir))
+					     reporter(
+						      paste("Working directory set to:", normalizePath(new_dir))
+					     )
+				     }, error = function(e) {
+					     reporter(
+						      paste("Could not set working directory:", e$message),
+						      type = "error"
+					     )
+				     })
+		})
+
+
+		observeEvent(reset_trigger(), {
+			updateCheckboxInput(session, "use_existing_frequencies",
+				value = config$use.existing.freq.tables)
+			updateTextInput(session, "use_freqs_filename",
+				value = config$use_freqs_filename %||% "")
+			updateCheckboxInput(session, "use_existing_features",
+				value = config$use.existing.wordlist)
+			updateTextInput(session, "use_features_filename",
+				value = config$use_features_filename %||% "")
+			updateCheckboxInput(session, "save_analyzed_features",
+				value = config$save.analyzed.features)
+			updateTextInput(session, "features_filename",
+				value = config$features_filename %||% "")
+			updateCheckboxInput(session, "save_analyzed_freqs",
+				value = config$save.analyzed.freqs)
+			updateTextInput(session, "freqs_filename",
+				value = config$freqs_filename %||% "")
+			updateCheckboxInput(session, "save_distance_tables",
+				value = config$save.distance.tables)
+			updateTextInput(session, "distance_filename",
+				value = config$distance_filename %||% "")
+			updateCheckboxInput(session, "save_config",
+				value = config$save_config)
+			updateTextInput(session, "config_filename",
+				value = config$config_filename %||% "")
+			updateCheckboxInput(session, "concise_config",
+				value = config$concise_config)
+		})
+
+
+		params = reactive({
+			list(
+			     use.existing.freq.tables = input$use_existing_frequencies,
+			     use_freqs_filename = input$use_freqs_filename,
+			     use.existing.wordlist = input$use_existing_features,
+			     use_features_filename = input$use_features_filename,
+			     save.analyzed.freqs = input$save_analyzed_freqs,
+			     freqs_filename = input$freqs_filename,
+			     save.analyzed.features = input$save_analyzed_features,
+			     features_filename = input$features_filename,
+			     save.distance.tables = input$save_distance_tables,
+			     distance_filename = input$distance_filename,
+			     save_config = input$save_config,
+			     config_filename = input$config_filename,
+			     concise_config = input$concise_config
+			)
+		})
+
+
+		list(
+		     params = params,
+		     current_wd = current_wd
+		)
+	
+	})
+}
 
 
 
@@ -692,34 +943,9 @@ make_ui = function(config) {
 
 			sidebarPanel(
 				width = 4,
-				helpText("You're welcome to push the 'Run' button at any time, but we encourage you to explore the options below. In some cases – perhaps in most cases – it is advisable to tweak the default options so that your settings are tailored to the corpus you are going to analyze."),
+				helpText("You're welcome to push the 'Run' button at any time, but we encourage you to explore the options below. In some cases – perhaps in most cases – it is advisable to tweak the default options so that your settings are tailored to the corpus you are going to analyze. See below."),
 
 				br(), br(),
-
-
-tags$h5("Working directory"),
-
-helpText(
-    "Examples: ~/corpus  or  C:/Users/Anna/Documents/corpus"
-),
-
-textInput(
-    "working_dir",
-    label = NULL,
-    placeholder = "Paste or type a folder path here",
-    value = getwd(),
-    width = "100%"
-),
-
-actionButton(
-    "set_wd",
-    "Set working directory",
-    class = "btn-secondary",
-    width = "100%"
-),
-
-br(), br(),
-
 
 				actionButton(
 					"run_btn", 
@@ -730,12 +956,12 @@ br(), br(),
 
 				br(), br(),
 
-				helpText("Set your parameters by unfolding the tabs below. Do you want to wipe out your choices? There is a reset button at the bottom. Do you want to save your settings? There's a dedicated button as well."),
-
-				br(), br(),
-
 				accordion(
 					  multiple = TRUE,
+					  accordion_panel(
+						"About",
+						helpText("Set your parameters by unfolding the tabs below. Do you want to wipe out your choices? There is a reset button at the bottom. Do you want to save your settings? There's a dedicated checkbox. Other options are discussed on the project's website", tags$a("(Read more)", href = "https://computationalstylistics.github.io/blog/", target = "_blank")),
+						),
 					  accordion_panel(
 						"Input",
 						language_ui("lang_module", config)
@@ -755,45 +981,14 @@ br(), br(),
 					  accordion_panel(
 						"Output",
 						output_ui("output_module", config)
+						),
+					  accordion_panel(
+						"Workspace",
+						workspace_ui("workspace_module", config)
 						)
 					  ),
-
-				br(), br(),
-
-				helpText("Whenever lost, try to revert to default settings. Or just the opposite: you might discover your optimal settings, and then save them to a file, for the sake of reproducibility."),
-
-				br(), br(),
-				
-				fluidRow(
-					 column(
-						width = 4,
-						actionButton(
-							"reset_all",
-							"Reset settings",
-							class = "btn-primary",
-							width = "100%")
-						),
-					 column(
-						width = 4,
-						actionButton(
-							"save_config",
-							"Save settings",
-							class = "btn-primary",
-							width = "100%")
-						),
-					 column(
-						width = 4,
-						textInput(
-							"config_filename",
-							NULL,
-							value = "",
-							placeholder = "config.txt",
-							width = "100%")
-						)
-					)
-
-			),
-
+				     br(), br(),
+				),
 
 
 			mainPanel(
@@ -822,30 +1017,21 @@ br(), br(),
 
 
 
-make_reporter = function(session = NULL) {
-
-	if (!is.null(session)) {
-		function(msg, type = "message") {
-			showNotification(msg, type = type, duration = 3)
-		}
-	} else {
-		function(msg, type = "message") {
-			message(sprintf("[%s] %s", type, msg))
-		}
-	}
-}
-
-
-
 
 
 
 make_server = function(config_default_values) {
 	function(input, output, session) {
 
-		# modules
-		reset_trigger = reactive(input$reset_all)
+		# reporter
+		reporter = make_reporter(session)
 
+
+		# here reset, rather than in its module (it is intentional)
+		## reset_trigger = reactive(input$reset_all)
+		reset_trigger = reactive(input[["workspace_module-reset_all"]])
+
+		# modules
 		lang_params = language_server(
 			"lang_module",
 			config_default_values,
@@ -873,46 +1059,15 @@ make_server = function(config_default_values) {
 		)
 
 
-		# reporter
-		reporter = make_reporter(session)
-
-
-# working directory storage
-current_wd = reactiveVal(getwd())
-
-
-observeEvent(input$set_wd, {
-
-    new_dir = trimws(input$working_dir)
-
-    if (!dir.exists(new_dir)) {
-
-        reporter(
-            paste("Directory does not exist:", new_dir),
-            type = "error"
+        workspace = workspace_server(
+            "workspace_module",
+            config_default_values,
+            reset_trigger,
+            reporter
         )
 
-        return(NULL)
-    }
-
-    tryCatch({
-
-        setwd(new_dir)
-
-        current_wd(normalizePath(new_dir))
-
-        reporter(
-            paste("Working directory set to:", normalizePath(new_dir))
-        )
-
-    }, error = function(e) {
-
-        reporter(
-            paste("Could not set working directory:", e$message),
-            type = "error"
-        )
-    })
-})
+        workspace_params = workspace$params
+        current_wd = workspace$current_wd
 
 
 		# result storage
@@ -929,12 +1084,13 @@ observeEvent(input$set_wd, {
 				     feat_params(),
 				     stats_params(),
 				     sampling_params(),
-				     output_params()
+				     output_params(),
+				     workspace_params()
 				)
 			)
 
-
-setwd(current_wd())
+			# change the working directory
+			setwd(current_wd())
 
 			# inject reporter to use it later
 			# active_params$reporter <- reporter
@@ -954,33 +1110,6 @@ setwd(current_wd())
 
 
 
-		observeEvent(input$save_config, {
-
-			filename = trimws(input$config_filename)
-
-			if (filename == "") {
-				filename = "config.txt"
-			}
-
-			active_params = Reduce(
-				modifyList, list(
-					config_default_values,
-					lang_params(),
-					feat_params(),
-					stats_params(),
-					sampling_params(),
-					output_params()
-				)
-			)
-
-			# generate a self-documenting config file, save on disk
-			config_write(active_params, config_template(), filename)
-			# say what has been done
-			reporter(paste("Settings saved to", filename))
-		})
-
-
-	
 		# populate the FEATURES tab on main screen
 		output$raw_data_features = renderPrint({
 			req(computed_data()$features)
@@ -1020,7 +1149,8 @@ setwd(current_wd())
 			feat_params(), 
 			stats_params(),
 			sampling_params(), 
-			output_params()
+			output_params(),
+			workspace_params()
 			)
 		
 			diagnostic_params = c(
@@ -1028,7 +1158,8 @@ setwd(current_wd())
 				feat_params(),
 				stats_params(),
 				sampling_params(),
-				output_params()
+				output_params(),
+				workspace_params()
 			)
 			str(diagnostic_params)
 		})
@@ -1040,11 +1171,6 @@ setwd(current_wd())
 			plot(computed_data()$plot_obj)
 		}, height = function() session$clientData$output_result_plot_width)
 
-		# --- testing: click interaction (future-ready) ---
-		#observeEvent(input$plot_click, {
-		#	click = input$plot_click
-		#	reporter(sprintf("Clicked at x=%.2f, y=%.2f", click$x, click$y))
-		#})
 	}
 }
 

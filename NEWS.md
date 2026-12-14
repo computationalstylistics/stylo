@@ -1,9 +1,33 @@
 ## 'stylo' news ##
 
-### version 0.7.7, 2026/04/20
+
+### version 0.7.91, 2026/12/14
+  * GUI designed as accordion
+  * numerous improvements in GUI's layout
+  * new color palette introduced as an option
+  * bug in delete.stop.words() fixed
+  * config_write() improved
+
+
+### version 0.7.9, 2026/05/15
+  * pre-beta version of a redesigned GUI
+  * new GUI based on shiny app
+  * redesigned plotting (a class now!)
+  * redesigned variables handling
+  * redesigned config 
+  * improved output files saving
+
+
+### version 0.7.71, 2026/06/16
+  * minor bugs to make CRAN happy
+
+
+### version 0.7.7, 2026/04/20            <---------------- LEGACY VERSION
   * GUI behavior improved
   * oppose() decoupled from direct GUI call
   * same with stylo() and classify()
+  * new version forked, tcltk GUI to be deprecated
+  * from this version on, only necessary maintenence
 
 
 ### version 0.7.6, 2024/08/26

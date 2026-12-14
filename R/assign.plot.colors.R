@@ -30,6 +30,12 @@ assign.plot.colors = function(labels,
         
         color.numeric.values <- labels_cleaned$colors
         
+        if(col == "colors_gdoc") {
+            available.colors = rep_len(c("#3366CCFF", "#DC3912FF", "#FF9900FF", "#109618FF", 
+                "#990099FF", "#0099C6FF", "#DD4477FF", "#66AA00FF", "#B82E2EFF", 
+                "#316395FF"), max(color.numeric.values))
+        }
+
         # define a vector of available colors, if an appropriate option was chosen
         if(col == "colors" && opacity >= 1) {
             available.colors = rep_len(c("red","green","blue","black","orange","purple",

@@ -16,10 +16,18 @@
 # #################################################
 
 delete.stop.words =  function(input.data, stop.words = NULL) {
-        
+
+	# sanitizing the format of `stop.words`: if empty string, turn to NULL
+	if(identical(stop.words, "") == TRUE) {
+		stop.words = NULL
+	}
+	if(is.character(stop.words) == FALSE) {
+		stop.words = NULL
+	}
+
         # is input.data a matrix? a data frame?
-        if(is.matrix(input.data) == TRUE | is.data.frame(input.data) == TRUE) {        
-                
+        if(is.matrix(input.data) == TRUE | is.data.frame(input.data) == TRUE) {
+
                 # checking if any variables' names exist
                 if(length(colnames(input.data)) < 1) {
                         warning(paste("stop word deletion could not be performed:",
@@ -30,12 +38,11 @@ delete.stop.words =  function(input.data, stop.words = NULL) {
                 if(length(stop.words) > 0 && 
                 length(intersect(colnames(input.data), stop.words)) == 0) {
                         warning(paste("chosen stop words were not found in the dataset;",
-                        "\n", " please check the language, lower/uppercase issues, etc.\n"))                        
+                        "\n", " please check the language, lower/uppercase issues, etc.\n"))
                 }
 
                 # extracting only those columns that match the remaining names
                 culled.data = input.data[,!c(colnames(input.data) %in% stop.words)]
-                
         # is input.data a vector?
         } else if(is.vector(input.data) == TRUE) {
 
@@ -43,34 +50,27 @@ delete.stop.words =  function(input.data, stop.words = NULL) {
                 if(length(stop.words) > 0 && 
                 length(intersect(input.data, stop.words)) == 0) {
                         warning(paste("chosen stop words were not found in the dataset;",
-                        "\n", " please check the language, lower/uppercase issues, etc.\n"))                        
+                        "\n", " please check the language, lower/uppercase issues, etc.\n"))
                 }
 
                 # extracting only those elements that match the remaining names
                 culled.data = input.data[!(input.data %in% stop.words)]
-                
+
         # is input.data a list?
         } else if( inherits(input.data, "stylo.corpus") == TRUE ) {
-
-                # checking if the stop words match (any) variables' names
-              #  if(length(stop.words) > 0 && 
-              #  length(intersect(input.data, stop.words)) == 0) {
-              #          warning(paste("chosen stop words were not found in the dataset;",
-              #          "\n", " please check the language, lower/uppercase issues, etc.\n"))                        
-              #  }
 
                 # function for extracting the desired words
                 extract.words = function(x, words) x[!(x %in% words)] 
                 # and the procedure of extracting the words itself
                 culled.data = lapply(input.data, extract.words, words = stop.words)
                 class(culled.data) = "stylo.corpus"
-                
         } else {
                 warning(paste("chosen stop words could not be applied to the dataset:",
                           "\n"," unrecognized data structure\n"))
                 culled.data = NULL
         }
 
-return(culled.data)
+	# output the reduced table
+	return(culled.data)
 }
 

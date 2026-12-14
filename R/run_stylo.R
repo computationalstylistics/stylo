@@ -30,11 +30,11 @@ run_stylo = function(gui = FALSE,
 	#config$mfw.max = mfw.max
 	#config$mfw.min = mfw.min
 
-	# But so far, using the original `variables = list(...)`, see line 72
+	# But so far, using the original `variables = list(...)`, see line 82
 	variables = list(...)
 
 	# switch GUI off forever -- any reference to GUI will be deleted;
-	# the current engine function shouldn't even know that any GUI exist
+	# the current engine function shouldn't even know that any GUI exists
 	# it will inherit the full config from the wrapper function oppose()
 	gui = FALSE
 
@@ -85,24 +85,21 @@ if(is.character(corpus.dir) == FALSE | nchar(corpus.dir) == 0) {
 
 
 
-
-
 # the whole GUI call should be deleted from here after testing
-
 
 # optionally, displaying a GUI box
 # (it absorbs the arguments passed from command-line)
-if (gui == TRUE) {
-      # first, checking if the GUI can be displayed
-      # (the conditional expression is stolen form the generic function "menu")
-      if (.stylo_gui_available()) {
-        variables = gui.stylo(...)
-      } else {
-        message(" ")
-        message("GUI could not be launched -- default settings will be used;")
-        message("otherwise please pass your variables as command-line arguments.\n")
-      }
-}
+#if (gui == TRUE) {
+#      # first, checking if the GUI can be displayed
+#      # (the conditional expression is stolen form the generic function "menu")
+#      if (.stylo_gui_available()) {
+#        variables = gui.stylo(...)
+#      } else {
+#        message(" ")
+#        message("GUI could not be launched -- default settings will be used;")
+#        message("otherwise please pass your variables as command-line arguments.\n")
+#      }
+#}
 
 
 
@@ -157,9 +154,6 @@ reference.wordlist.of.all.samples = variables$reference.wordlist.of.all.samples
 sample.size = variables$sample.size
 sampling = variables$sampling
 sampling.with.replacement = variables$sampling.with.replacement
-save.analyzed.features = variables$save.analyzed.features
-save.analyzed.freqs = variables$save.analyzed.freqs
-save.distance.tables = variables$save.distance.tables
 start.at = variables$start.at
 svm.coef0 = variables$svm.coef0
 svm.cost = variables$svm.cost
@@ -169,14 +163,30 @@ text.id.on.graphs = variables$text.id.on.graphs
 titles.on.graphs = variables$titles.on.graphs
 txm.compatibility.mode = variables$txm.compatibility.mode
 use.custom.list.of.files = variables$use.custom.list.of.files
-use.existing.freq.tables = variables$use.existing.freq.tables
-use.existing.wordlist = variables$use.existing.wordlist
 write.jpg.file = variables$write.jpg.file
 write.pdf.file = variables$write.pdf.file
 write.png.file = variables$write.png.file
 write.svg.file = variables$write.svg.file
 z.scores.of.all.samples = variables$z.scores.of.all.samples
 # #############################################################################
+
+
+use.existing.freq.tables = variables$use.existing.freq.tables
+use_freqs_filename = variables$use_freqs_filename
+use.existing.wordlist = variables$use.existing.wordlist
+use_features_filename = variables$use_features_filename
+save.analyzed.features = variables$save.analyzed.features
+features_filename = variables$features_filename
+save.analyzed.freqs = variables$save.analyzed.freqs
+freqs_filename = variables$freqs_filename
+save.distance.tables = variables$save.distance.tables
+distance_filename = variables$distance_filename
+save_config = variables$save_config
+config_filename = variables$config_filename
+concise_config = variables$concise_config
+
+
+pca_scaling = variables$pca_scaling
 
 
 
@@ -797,12 +807,12 @@ if(exists("frequencies.0.culling") == FALSE) {
 
 # Finally, we want to save some of the variable values for later use;
 # they are automatically loaded into the GUI at the next run of the script.
-cat("", file = "stylo_config.txt", append = FALSE)
+cat("", file = "stylo_config_OBSOLETE.txt", append = FALSE)
 var.name <- function(x) {
       if(is.character(x) == TRUE) {
-        cat(paste(deparse(substitute(x))," = \"", x ,"\"", sep=""), file = "stylo_config.txt", sep = "\n", append = TRUE)
+        cat(paste(deparse(substitute(x))," = \"", x ,"\"", sep=""), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE)
       } else {
-        cat(paste(deparse(substitute(x)), x, sep = " = "), file = "stylo_config.txt", sep = "\n", append = TRUE) }
+        cat(paste(deparse(substitute(x)), x, sep = " = "), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE) }
       }
 var.name(corpus.format)
 var.name(corpus.lang)
@@ -853,9 +863,24 @@ var.name(dump.samples)
 
 
 
+# save active variables to a config file
+#
+if(save_config == TRUE) {
 
+	active_params = Reduce(
+			       modifyList, list(
+					stylo.default.settings(),
+					variables
+			       )
+	)
 
+	# generate a self-documenting config file, save on disk
+	config_write(active_params, config_template(), config_filename)
 
+	# NOTE: add a concise version of the config one day
+	if(concise_config == TRUE) {NULL}
+
+}
 
 
 
@@ -1206,12 +1231,13 @@ graph.subtitle = "temporary subtitle"
 
 # prepares a dendrogram for the current MFW value for CA plotting
 if(analysis.type == "CA") {
-  name.of.the.method = "Cluster Analysis"
-  short.name.of.the.method = "CA"
-  if(dendrogram.layout.horizontal == TRUE) {
-    dendrogram.margins =  c(5,4,4,8)+0.1
-    } else {
-    dendrogram.margins = c(8,5,4,4)+0.1 }
+	name.of.the.method = "Cluster Analysis"
+	short.name.of.the.method = "CA"
+	if(dendrogram.layout.horizontal == TRUE) {
+		dendrogram.margins =  c(5,4,4,8)+0.1
+	} else {
+		dendrogram.margins = c(8,5,4,4)+0.1 
+	}
 
 	# preparing a dendro object
 	#
@@ -1249,20 +1275,16 @@ if(analysis.type == "CA") {
 		dendro_horizontal = dendrogram.layout.horizontal)
 	class(plot_obj) = "stylo_plot"
 
-
-
 	# plotting as a wrapper, to be used on-screen and to save
 	plot.current.task = function(...) {
-
 		# tweak the margins of the plot
 		par(mar = dendrogram.margins)
 		plot(plot_obj, ...)
 		# when finished, reset the margins to original value
 		par(mar = c(5, 4, 4, 2) + 0.1)
-
 	}
 
-
+}
 
 #  # the following task will be plotted
 #  plot.current.task = function(){
@@ -1283,7 +1305,6 @@ if(analysis.type == "CA") {
 #        }
 #    }
 
-}
 
 
 # prepares a 2-dimensional plot (MDS) for plotting
@@ -1301,10 +1322,12 @@ if(analysis.type == "MDS") {
     } else {
     label.coord = xy.coord
     }
+  # NOTE: this is probably not in use anymore; the same about `define.plot.area()`
+  # check whether the above stuff is still needed
+  # mind that plotting is taken over by plot_obj below
   plot.area = define.plot.area(mds.results$points[,1], mds.results$points[,2],
                                xymargins = add.to.margins,
                                v.offset = label.offset)
-
 
 
 	# wrapping into an object of the class "stylo_plot"
@@ -1319,11 +1342,13 @@ if(analysis.type == "MDS") {
 		mds_flavor = text.id.on.graphs)
 	class(plot_obj) = "stylo_plot"
 
-
 	# plotting as a wrapper, to be used on-screen and to save
 	plot.current.task = function(...) {
 		plot(plot_obj, ...)
 	}
+
+}
+
 
 
 ## define the plotting function needed:
@@ -1354,8 +1379,6 @@ if(analysis.type == "MDS") {
 #    box(lwd = plot.line.thickness)
 #  }
 
-
-}
 
 
 
@@ -1390,26 +1413,32 @@ if(analysis.type == "tSNE") {
 # if (method = "PCA") {........}
 # for the time being, it has to stay as is
 
-if(analysis.type == "PCA" || analysis.type == "PCV" || analysis.type == "PCR") {
-  name.of.the.method = "Principal Components Analysis"
-  short.name.of.the.method = "PCA"
-  distance.name.on.file = "PCA"
-  if(analysis.type == "PCV") {
-    pca.results = prcomp(table.with.all.freqs[,1:mfw])
-    distance.name.on.graph = "Covariance matrix"
-  } else {
-    pca.results = prcomp(table.with.all.freqs[,1:mfw], scale=TRUE)
-    distance.name.on.graph = "Correlation matrix"
-  }
-
-# NOTE: a bridge to switch from PCV|PCR to regular PCA
-# replace with a better variable handling
-analysis.type = "PCA"
-if(pca.visual.flavour == "classic") {
-	pca.visual.flavour = text.id.on.graphs 
+if(analysis.type == "PCV") { 
+	analysis.type = "PCA"
+	pca_scaling = FALSE
+}
+if(analysis.type == "PCR") {
+	analysis.type = "PCA" 
+	pca_scaling = TRUE
 }
 
 
+if(analysis.type == "PCA") {
+
+	name.of.the.method = "Principal Components Analysis"
+	short.name.of.the.method = "PCA"
+	distance.name.on.file = "PCA"
+	if(pca_scaling == FALSE) {
+		pca.results = prcomp(table.with.all.freqs[, 1:mfw])
+		distance.name.on.graph = "Covariance matrix"
+	} else {
+		pca.results = prcomp(table.with.all.freqs[, 1:mfw], scale = TRUE)
+		distance.name.on.graph = "Correlation matrix"
+	}
+
+	if(pca.visual.flavour == "classic") {
+		pca.visual.flavour = text.id.on.graphs
+	}
 
 	# class "stylo_plot"
 	plot_obj = list(
@@ -1423,10 +1452,6 @@ if(pca.visual.flavour == "classic") {
 		label_offset = label.offset)
 	class(plot_obj) = "stylo_plot"
 
-
-	# NOTE: no need to repeat this function each time
-	# it's identical 
-
 	# plotting as a wrapper, to be used on-screen and to save
 	plot.current.task = function(...) {
 		plot(plot_obj, ...)
@@ -1434,6 +1459,18 @@ if(pca.visual.flavour == "classic") {
 
 }
 
+
+#if(analysis.type == "PCA" || analysis.type == "PCV" || analysis.type == "PCR") {
+#  name.of.the.method = "Principal Components Analysis"
+#  short.name.of.the.method = "PCA"
+#  distance.name.on.file = "PCA"
+#  if(analysis.type == "PCV") {
+#    pca.results = prcomp(table.with.all.freqs[,1:mfw])
+#    distance.name.on.graph = "Covariance matrix"
+#  } else {
+#    pca.results = prcomp(table.with.all.freqs[,1:mfw], scale=TRUE)
+#    distance.name.on.graph = "Correlation matrix"
+#  }
 
 
 # # prepares Principal Components Analysis (PCA) for plotting
@@ -1905,6 +1942,7 @@ if(length(bootstrap.list) <= 2) {
 
 
 
+# TODO: optimize plotting to files via a general function
 
 # The core code for the graphic output... Yes, you are right: you've seen
 # the same lines above. Instead of blaming us, write better code yourself

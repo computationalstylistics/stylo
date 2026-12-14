@@ -4,18 +4,37 @@
 stylo.default.settings = function(...) {
 
 
-        
 
 # if any command-line arguments have been passed by a user, they will
 # be stored on the following list and used to overwrite the defaults
-passed.arguments = list(...)
+passed_arguments = list(...)
 
 
 
-## NOTE: these three variables are set temporarily here, to be removed
-frequencies = NULL
-stop.words = NULL
-custom.graph.title = ""
+# NOTE: take care of NULL values: so far they are not outputted at all!
+# solution to be implemented:
+#
+#stylo_default_settings = function(...) {
+#
+#    passed_arguments = list(...)
+#
+#    defaults = new.env(parent = emptyenv())
+#
+#    defaults$frequencies = NULL
+#    defaults$stop_words = NULL
+#    defaults$title = ""
+#    defaults$verbose = TRUE
+#
+#    default_variables = as.list(defaults)
+#
+#    active_variables = default_variables
+#
+#    for (i in names(passed_arguments)) {
+#        active_variables[i] <- passed_arguments[i]
+#    }
+#
+#    return(active_variables)
+#}
 
 
 
@@ -74,7 +93,7 @@ corpus.lang = "English.all"
 # don't want to exclude
 # usage: stop.words = c("the", "of", "in", "if")
 
-stop.words = NULL
+stop.words = ""
 
 # Selection of features. In classical approaches, frequencies of the most
 # frequent words (MFW) are used as the basis for multidimensional analyses.
@@ -144,18 +163,19 @@ linkage = "ward.D"
 # Statistical method to be used; choose one:
 # Cluster Analysis: "CA"
 # Multidimensional Scaling: "MDS"
-# Principal Components Analysis (based on a covariance table): "PCV"
-# Principal Components Analysis (based on a correlation table): "PCR"
+# Principal Components Analysis "PCA"
 # Bootstrap Consensus Tree: "BCT".
 #
-# Note on the bootstrap procedure: multiple iterations will build 
-# a consensus tree
-#   ATTENTION: this option requires the ape library, which you can install at
-# any time using the "install.packages()" command.
-
-consensus.strength = 0.5
 analysis.type = "CA"
 
+# For PCA: do you want to scale the features? (equivalent to z-scores in other methods)
+pca_scaling = TRUE
+
+# For BCT: how strong the consensus needs to be
+consensus.strength = 0.5
+
+# For the sake of backward compatibility, it is possible to use "PCR" and "PCV"
+# to get PCA with correlation table of covariance table, respectively
 
 # Do you want to display the graph on the screen?
 # Do you want to write the graph directly to a graphics file? Which format?
@@ -204,7 +224,7 @@ titles.on.graphs = TRUE
 
 # do you want to set your custom (main) title on the final picture?
 # if not specified, the working directory name will be used as the title
-custom.graph.title = NULL
+custom.graph.title = ""
 
 
 # Layout of dendrogram: horizontal/vertical (Cluster Analysis only)
@@ -225,8 +245,22 @@ pca.visual.flavour = "classic"
 # want to save the table of frequencies actually used
 
 save.distance.tables = FALSE
+distance_filename = "distance_table.txt"
 save.analyzed.features = FALSE
+features_filename = "features.txt"
 save.analyzed.freqs = FALSE
+freqs_filename = "frequencies.txt"
+
+
+# Current configuration will be saved into a file (default)
+# Config file can be specified, too
+# Also, either a verbose config (heavily-commented and self-explanatory),
+# or a concise config can be specified. Concise is for fast/massive replication,
+# whereas the talkative one can serve as a textbook to stylo's options
+
+save_config = TRUE
+config_filename = "config_stylo.R"
+concise_config = FALSE
 
 
 #######  ADVANCED SETTINGS (FOR EXPERTS ONLY)  ########################
@@ -243,6 +277,7 @@ save.analyzed.freqs = FALSE
 # wrong language!
 
 use.existing.freq.tables = FALSE
+use_freqs_filename = "frequencies.txt"
 
 # Some people like to see what's going on, and to be able to revise/edit
 # the list of words for analysis. To meet their wishes, the script
@@ -253,6 +288,7 @@ use.existing.freq.tables = FALSE
 # and makes sure that the wordlist is loaded from there.
 
 use.existing.wordlist = FALSE
+use_features_filename = "features.txt"
 
 # Otherwise, select files manually.
 
@@ -518,7 +554,7 @@ visualization = "words"
 
 
 # For the sake of backward compatibility, obsolete distance names
-# can be invoked by the user; they will be mapped into currently used ones
+# can be invoked by the user; they will be mapped onto currently used ones
 
   if(distance.measure == "MH") {
         distance.measure = "manhattan"
@@ -597,12 +633,16 @@ merge.lists <- function(a, b) {
 
 # if any variables have been passed as arguments, they will overwrite
 # the default settings
-default.variables = merge.lists(default.variables, passed.arguments)
+default.variables = merge.lists(default.variables, passed_arguments)
 
+#active_variables = ls()
+#
+#for (i in names(passed_arguments)) {
+#    active_variables[i] <- passed_arguments[i]
+#}
 
-
-
-
+#active_variables = utils::modifyList(default.variables, passed.arguments)
+#return(active_variables)
 
 # the very final stage:
 return(default.variables)

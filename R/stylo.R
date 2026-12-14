@@ -18,9 +18,14 @@ stylo = function(gui = TRUE,
 	# test whether GUI can be launched on this machine
 	gui_exists = detect_gui_capability()
 
+
+	# NOTE: the config file loads at the beginning;
+	# what about loading it at each update of the file? No, not this way
+	# Rather: load it here, allow for lading again at any time?
+
 	# load custom settings from a file (if exists), overwrite the defaults
-	if(file.exists("stylo_config.txt") == TRUE) {
-		saved_params = config_read("stylo_config.txt")
+	if(file.exists("config_stylo.R") == TRUE) {
+		saved_params = config_read("config_stylo.R")
 		default_params = utils::modifyList(default_params, saved_params)
 	}
 
@@ -44,7 +49,7 @@ stylo = function(gui = TRUE,
 		
 		message(">>> Launching GUI...")
 
-		# old good tcltk GUI starts here
+		# good old tcltk GUI starts here
 		# switch to shiny GUI in due time
 		#gui_params = gui.stylo()  
 		#config = utils::modifyList(config, gui_params)

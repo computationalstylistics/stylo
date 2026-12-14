@@ -19,10 +19,12 @@ config_write = function(params, specs, file = "") {
     description = gsub("\n", "\n# ", section$description)
     description = gsub("# [\t ]+", "# ", description)
     cat(
-      paste0("# ", description, "\n\n"),
+      paste0("#\n# ", description, "\n",
+      "#################################################\n\n"),
       file = file,
       append = TRUE
     )
+
 
     for (field_name in names(section$fields)) {
 
@@ -44,7 +46,7 @@ config_write = function(params, specs, file = "") {
           paste0(
             "# Allowed values: ",
             paste(field$allowed, collapse = ", "),
-            "\n"
+            "\n\n"
           ),
           file = file,
           append = TRUE
