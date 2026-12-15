@@ -1,6 +1,10 @@
 ## 'stylo' news ##
 
 
+### version 0.7.92, 2026/12/15
+  * unified output for both plots and networks!
+
+
 ### version 0.7.91, 2026/12/14
   * GUI designed as accordion
   * numerous improvements in GUI's layout

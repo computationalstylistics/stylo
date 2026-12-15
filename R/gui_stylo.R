@@ -279,7 +279,7 @@ statistics_ui = function(id, config) {
 				"Multidimensional Scaling (MDS)" = "MDS",
 				"Principal Components Analysis (PCA)" = "PCA",
 				"Bootstrap Consensus Tree (BCT)" = "BCT",
-				"Bootstrap Consensus Network (BCN)" = "BCT"
+				"Bootstrap Consensus Network (BCN)" = "BCN"
 				),
 			selected = config$analysis.type
 			),
@@ -721,7 +721,7 @@ workspace_ui = function(id, config) {
 			      ),
 		conditionalPanel(
 				 condition = sprintf(
-						     "input['%s'] === true",
+						     "inpu:t['%s'] === true",
 						     ns("save_analyzed_freqs")
 						     ),
 				 textInput(
@@ -797,7 +797,7 @@ workspace_ui = function(id, config) {
 					       )
 				 ),
 
-		helpText("Setting your working directory when the script is already running, might not be optimal. Yet still, it is possible to change your directory by using the options below."),
+		helpText("Setting your working directory should generally be conducted beforehand. Yet still, it is still possible to change your directory at this point, by using the options below."),
 
 		br(), br(),
 
@@ -995,8 +995,10 @@ make_ui = function(config) {
 				width = 8,
 				tabsetPanel(
 					tabPanel("Visualization",
-						plotOutput("result_plot", click = "plot_click")
-						),
+						 #plotOutput("result_plot", click = "plot_click")
+						 # handle both plots and interactive networks
+						 uiOutput("result_visualization")
+						 ),
 					tabPanel("Features",
 						 verbatimTextOutput("raw_data_features"),
 						 textOutput("raw_data_features_comment")
@@ -1057,17 +1059,16 @@ make_server = function(config_default_values) {
 			config_default_values,
 			reset_trigger
 		)
+		# that one is slightly different: it needs to work globally
+		workspace = workspace_server(
+			"workspace_module",
+			config_default_values,
+			reset_trigger,
+			reporter
+		)
+		workspace_params = workspace$params
+		current_wd = workspace$current_wd
 
-
-        workspace = workspace_server(
-            "workspace_module",
-            config_default_values,
-            reset_trigger,
-            reporter
-        )
-
-        workspace_params = workspace$params
-        current_wd = workspace$current_wd
 
 
 		# result storage
@@ -1077,7 +1078,7 @@ make_server = function(config_default_values) {
 			reporter("Executing computation...")
 
 			active_params = Reduce(
-				modifyList, 
+				modifyList,
 				list(
 				     config_default_values,
 				     lang_params(),
@@ -1146,9 +1147,9 @@ make_server = function(config_default_values) {
 		# populate the DIAGNOSTICS tab on main screen
 		output$debug_params = renderPrint({
 			req(lang_params(),
-			feat_params(), 
+			feat_params(),
 			stats_params(),
-			sampling_params(), 
+			sampling_params(),
 			output_params(),
 			workspace_params()
 			)
@@ -1164,12 +1165,49 @@ make_server = function(config_default_values) {
 			str(diagnostic_params)
 		})
 
-		# populate the VISUALIZATION tab on main screen
+
+
+		# choose the appropriate output container
+		output$result_visualization = renderUI({
+			req(computed_data())
+			if(!is.null(computed_data()$network_obj)) {
+				networkD3::forceNetworkOutput(
+					"result_network",
+					width = "100%"#,
+					#height = "700px"
+				)
+			} else {
+				plotOutput(
+					"result_plot",
+					width = "100%"#,
+					#height = "700px"
+				)
+			}
+		})
+
+		# regular plots
 		output$result_plot = renderPlot({
 			req(computed_data())
-			par(pty = "s")  # <- this is probably not needed
-			plot(computed_data()$plot_obj)
+			req(computed_data()$plot_obj)
+			plot(computed_data())
 		}, height = function() session$clientData$output_result_plot_width)
+
+
+		# interactive BCN network
+		output$result_network = networkD3::renderForceNetwork({
+			req(computed_data())
+			req(computed_data()$network_obj)
+			visualize_network(computed_data()$network_obj)
+		})
+
+
+		## populate the VISUALIZATION tab on main screen
+		#output$result_plot = renderPlot({
+		#	req(computed_data())
+		#	par(pty = "s")  # </- this is probably not needed
+		#	#plot(computed_data()$plot_obj)
+		#	plot(computed_data())
+		#}, height = function() session$clientData$output_result_plot_width)
 
 	}
 }

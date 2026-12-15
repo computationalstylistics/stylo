@@ -49,11 +49,6 @@ stylo = function(gui = TRUE,
 		
 		message(">>> Launching GUI...")
 
-		# good old tcltk GUI starts here
-		# switch to shiny GUI in due time
-		#gui_params = gui.stylo()  
-		#config = utils::modifyList(config, gui_params)
-
 		# turn off direct plotting, let 'shiny' take over
 		config$display.on.screen = FALSE
 

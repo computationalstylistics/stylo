@@ -51,6 +51,12 @@ report = function(msg, type = "message") {
 
 
 
+
+# BUG: get rid of this
+distance.name.on.graph = ""
+
+
+
 # changing working directory (if applicable)
 #
 # first of all, retrieve the current path name
@@ -805,59 +811,62 @@ if(exists("frequencies.0.culling") == FALSE) {
 # module for saving current config options
 # #################################################
 
+
+# NOTE: obsolete version to be removed:
+#
 # Finally, we want to save some of the variable values for later use;
 # they are automatically loaded into the GUI at the next run of the script.
-cat("", file = "stylo_config_OBSOLETE.txt", append = FALSE)
-var.name <- function(x) {
-      if(is.character(x) == TRUE) {
-        cat(paste(deparse(substitute(x))," = \"", x ,"\"", sep=""), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE)
-      } else {
-        cat(paste(deparse(substitute(x)), x, sep = " = "), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE) }
-      }
-var.name(corpus.format)
-var.name(corpus.lang)
-var.name(analyzed.features)
-var.name(ngram.size)
-var.name(preserve.case)
-var.name(encoding)
-var.name(mfw.min)
-var.name(mfw.max)
-var.name(mfw.incr)
-var.name(start.at)
-var.name(culling.min)
-var.name(culling.max)
-var.name(culling.incr)
-var.name(mfw.list.cutoff)
-var.name(delete.pronouns)
-var.name(use.existing.freq.tables)
-var.name(use.existing.wordlist)
-var.name(use.custom.list.of.files)
-var.name(analysis.type)
-var.name(consensus.strength)
-var.name(distance.measure)
-var.name(sampling)
-var.name(sample.size)
-var.name(number.of.samples)
-var.name(display.on.screen)
-var.name(write.pdf.file)
-var.name(write.jpg.file)
-var.name(write.svg.file)
-var.name(write.png.file)
-var.name(plot.custom.height)
-var.name(plot.custom.width)
-var.name(plot.font.size)
-var.name(plot.line.thickness)
-var.name(text.id.on.graphs)
-var.name(colors.on.graphs)
-var.name(titles.on.graphs)
-var.name(label.offset)
-var.name(add.to.margins)
-var.name(dendrogram.layout.horizontal)
-var.name(pca.visual.flavour)
-var.name(save.distance.tables)
-var.name(save.analyzed.features)
-var.name(save.analyzed.freqs)
-var.name(dump.samples)
+#cat("", file = "stylo_config_OBSOLETE.txt", append = FALSE)
+#var.name <- function(x) {
+#      if(is.character(x) == TRUE) {
+#        cat(paste(deparse(substitute(x))," = \"", x ,"\"", sep=""), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE)
+#      } else {
+#        cat(paste(deparse(substitute(x)), x, sep = " = "), file = "stylo_config_OBSOLETE.txt", sep = "\n", append = TRUE) }
+#      }
+#var.name(corpus.format)
+#var.name(corpus.lang)
+#var.name(analyzed.features)
+#var.name(ngram.size)
+#var.name(preserve.case)
+#var.name(encoding)
+#var.name(mfw.min)
+#var.name(mfw.max)
+#var.name(mfw.incr)
+#var.name(start.at)
+#var.name(culling.min)
+#var.name(culling.max)
+#var.name(culling.incr)
+#var.name(mfw.list.cutoff)
+#var.name(delete.pronouns)
+#var.name(use.existing.freq.tables)
+#var.name(use.existing.wordlist)
+#var.name(use.custom.list.of.files)
+#var.name(analysis.type)
+#var.name(consensus.strength)
+#var.name(distance.measure)
+#var.name(sampling)
+#var.name(sample.size)
+#var.name(number.of.samples)
+#var.name(display.on.screen)
+#var.name(write.pdf.file)
+#var.name(write.jpg.file)
+#var.name(write.svg.file)
+#var.name(write.png.file)
+#var.name(plot.custom.height)
+#var.name(plot.custom.width)
+#var.name(plot.font.size)
+#var.name(plot.line.thickness)
+#var.name(text.id.on.graphs)
+#var.name(colors.on.graphs)
+#var.name(titles.on.graphs)
+#var.name(label.offset)
+#var.name(add.to.margins)
+#var.name(dendrogram.layout.horizontal)
+#var.name(pca.visual.flavour)
+#var.name(save.distance.tables)
+#var.name(save.analyzed.features)
+#var.name(save.analyzed.freqs)
+#var.name(dump.samples)
 
 # #############################################################################
 
@@ -1005,7 +1014,8 @@ message("culling @ ", current.culling, "\t", "available features (words) ",
 # z-scores calcutations
 # #################################################
 
-if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+#if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+if(analysis.type != "PCA"){
   # calculating z-scores (a message on the screen)
   message("Calculating z-scores... \n")
   # Entropy distance: experimental, but entirely available yet
@@ -1025,7 +1035,8 @@ if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS
 # #################################################
 
 # a short message on the screen about distance calculations (when appropriate):
-if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+#if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+if(analysis.type != "PCA"){
 
 
 
@@ -1097,7 +1108,11 @@ message(mfw, " ", appendLF = FALSE)
 # module for calculating distances between texts
 # #################################################
 
-if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+
+
+#if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
+if(analysis.type != "PCA"){
+
 
 input.freq.table = table.with.all.freqs[,1:mfw]
 
@@ -1409,10 +1424,11 @@ if(analysis.type == "tSNE") {
 #}
 
 
-# NOTE: change PCR and PCV -> PCA, and independently allow 'scaling'
-# if (method = "PCA") {........}
-# for the time being, it has to stay as is
 
+# backward compatibility, to match the previous versions' way 
+# of handling PCA with/without scaling
+# (this can be moved to the beginning of the function)
+#
 if(analysis.type == "PCV") { 
 	analysis.type = "PCA"
 	pca_scaling = FALSE
@@ -1421,6 +1437,7 @@ if(analysis.type == "PCR") {
 	analysis.type = "PCA" 
 	pca_scaling = TRUE
 }
+
 
 
 if(analysis.type == "PCA") {
@@ -1747,7 +1764,8 @@ if(save.analyzed.freqs == TRUE) {
 # network analysis, stage I: preparing edges/nodes
 ##############################################
 
-if((exists("distance.table") == TRUE) & (network == TRUE)) {
+#if((exists("distance.table") == TRUE) & (network == TRUE)) {
+if((exists("distance.table") == TRUE) & analysis.type == "BCN") {
   distances = distance.table
   # next, we need to create an empty matrix of the same size as the dist table
   connections = matrix(data = 0, nrow = length(distances[,1]), ncol = length(distances[1,]))
@@ -1799,7 +1817,8 @@ message(" ")
 ######################################################
 # network analysis, stage II: preparing a list of edges
 
-if((exists("distance.table") == TRUE) & (network == TRUE)) {
+#if((exists("distance.table") == TRUE) & (network == TRUE)) {
+if((exists("distance.table") == TRUE) & analysis.type == "BCN") {
   rownames(all.connections) = rownames(distances)
   colnames(all.connections) = colnames(distances)
 
@@ -1942,7 +1961,7 @@ if(length(bootstrap.list) <= 2) {
 
 
 
-# TODO: optimize plotting to files via a general function
+# NOTE: to do: optimize plotting to files via a general function
 
 # The core code for the graphic output... Yes, you are right: you've seen
 # the same lines above. Instead of blaming us, write better code yourself
@@ -1979,6 +1998,27 @@ if(length(bootstrap.list) <= 2) {
     dev.off()
     }
 }}
+
+
+
+
+
+
+if(analysis.type == "BCN") {
+
+	# visualization data (non-existent here)
+	# wrapping into an object of the class "stylo_plot"
+	plot_obj = NULL
+
+	# network data
+	network_obj = list(
+		nodes = nodes,
+		edges = edges
+	)
+
+} else {
+	network_obj = NULL
+}
 
 
 
@@ -2108,7 +2148,8 @@ for(i in filtered.variables) {
 # adding the plot data to the final object
 results.stylo$plot_obj = plot_obj
 
-
+# adding the BCN network data to the final object
+results.stylo$network_obj = network_obj
 
 # adding some information about the current function call
 # to the final list of results
@@ -2116,7 +2157,7 @@ results.stylo$call = match.call()
 results.stylo$name = call("stylo")
 
 
-# This assings the list of final resutls to the class "stylo.resutls";
+# This assign the list of final results to the class "stylo.results";
 # the same class will be used to handle the output of classify(),
 # rolling.delta() and oppose(). See the files "print.stylo.results.R"
 # and "summary.stylo.results.R" (no help files are provided, since

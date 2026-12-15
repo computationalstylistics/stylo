@@ -72,6 +72,7 @@ export(
   txt.to.features,
   txt.to.words.ext,
   txt.to.words,
+  visualize_network,
   zeta.chisquare,
   zeta.craig,
   zeta.eder
