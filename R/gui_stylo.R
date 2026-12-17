@@ -326,15 +326,15 @@ statistics_ui = function(id, config) {
 				)
 			),
 
-#		conditionalPanel(
-#			condition = sprintf("input['%s'] == 'BCN'", ns("consensus_network")),
-#			numericInput(
-#				ns("consensus_strength"),
-#				"Consensus strength",
-#				value = config$consensus.strength,
-#				min = 0, max = 1, step = 0.01
-#				)
-#			),
+		conditionalPanel(
+			condition = sprintf("input['%s'] == 'BCN'", ns("analysis_type")),
+
+			helpText("Interactive preview on screen requires the package 'networkD3' to be installed."),
+			checkboxInput(
+				ns("network_preview"), "Interactive preview",
+				value = config$network_preview
+				)
+			),
 
 		#hr(),
 
@@ -359,9 +359,10 @@ statistics_server = function(id, config, reset_trigger) {
 			updateSelectInput(session, "distance_measure",
 				selected = config$distance.measure)
 			updateCheckboxInput(session, "pca_scaling",
-				value = config$pca_scaling
-			)
-		})
+				value = config$pca_scaling)
+			updateCheckboxInput(session, "network_preview",
+				value = config$network_preview)
+			})
 
 
 		reactive({
@@ -369,7 +370,8 @@ statistics_server = function(id, config, reset_trigger) {
 			     analysis.type = input$analysis_type,
 			     consensus.strength = input$consensus_strength,
 			     distance.measure = input$distance_measure,
-			     pca_scaling = input$pca_scaling
+			     pca_scaling = input$pca_scaling,
+			     network_preview = input$network_preview
 			)
 		})
 	})
@@ -398,8 +400,7 @@ sampling_ui = function(id, config) {
 				"No sampling" = "no.sampling",
 				"Normal sampling" = "normal.sampling",
 				"Random sampling" = "random.sampling"),
-			selected = config$sampling,
-			inline = TRUE
+			selected = config$sampling
 			),
 
 		# --- Sample size (normal + random) ---
@@ -675,37 +676,37 @@ workspace_ui = function(id, config) {
 
 		# --- Loading existing files ---
 		checkboxInput(
-			      ns("use_existing_frequencies"),
+			      ns("reuse_existing_frequencies"),
 			      "Use existing frequencies",
 			      value = config$use.existing.freq.tables
 			      ),
 		conditionalPanel(
 				 condition = sprintf(
 						     "input['%s'] === true",
-						     ns("use_existing_frequencies")
+						     ns("reuse_existing_frequencies")
 						     ),
 				 textInput(
-					   ns("use_freqs_filename"),
+					   ns("reuse_freqs_filename"),
 					   NULL,
-					   value = config$use_freqs_filename %||% "",
+					   value = config$reuse_freqs_filename %||% "",
 					   placeholder = "coming_soon.txt",
 					   width = "100%"
 					   ),
 				 ),
 		checkboxInput(
-			      ns("use_existing_features"),
+			      ns("reuse_existing_features"),
 			      "Use existing features",
 			      value = config$use.existing.wordlist
 			      ),
 		conditionalPanel(
 				 condition = sprintf(
 						     "input['%s'] === true",
-						     ns("use_existing_features")
+						     ns("reuse_existing_features")
 						     ),
 				 textInput(
-					   ns("use_features_filename"),
+					   ns("reuse_features_filename"),
 					   NULL,
-					   value = config$use_features_filename %||% "",
+					   value = config$reuse_features_filename %||% "",
 					   placeholder = "coming_soon.txt",
 					   width = "100%"
 					   ),
@@ -866,14 +867,14 @@ workspace_server = function(id, config, reset_trigger, reporter) {
 
 
 		observeEvent(reset_trigger(), {
-			updateCheckboxInput(session, "use_existing_frequencies",
+			updateCheckboxInput(session, "reuse_existing_frequencies",
 				value = config$use.existing.freq.tables)
-			updateTextInput(session, "use_freqs_filename",
-				value = config$use_freqs_filename %||% "")
-			updateCheckboxInput(session, "use_existing_features",
+			updateTextInput(session, "reuse_freqs_filename",
+				value = config$reuse_freqs_filename %||% "")
+			updateCheckboxInput(session, "reuse_existing_features",
 				value = config$use.existing.wordlist)
-			updateTextInput(session, "use_features_filename",
-				value = config$use_features_filename %||% "")
+			updateTextInput(session, "reuse_features_filename",
+				value = config$reuse_features_filename %||% "")
 			updateCheckboxInput(session, "save_analyzed_features",
 				value = config$save.analyzed.features)
 			updateTextInput(session, "features_filename",
@@ -897,10 +898,10 @@ workspace_server = function(id, config, reset_trigger, reporter) {
 
 		params = reactive({
 			list(
-			     use.existing.freq.tables = input$use_existing_frequencies,
-			     use_freqs_filename = input$use_freqs_filename,
-			     use.existing.wordlist = input$use_existing_features,
-			     use_features_filename = input$use_features_filename,
+			     use.existing.freq.tables = input$reuse_existing_frequencies,
+			     reuse_freqs_filename = input$reuse_freqs_filename,
+			     use.existing.wordlist = input$reuse_existing_features,
+			     reuse_features_filename = input$reuse_features_filename,
 			     save.analyzed.freqs = input$save_analyzed_freqs,
 			     freqs_filename = input$freqs_filename,
 			     save.analyzed.features = input$save_analyzed_features,
@@ -1170,11 +1171,15 @@ make_server = function(config_default_values) {
 		# choose the appropriate output container
 		output$result_visualization = renderUI({
 			req(computed_data())
-			if(!is.null(computed_data()$network_obj)) {
+
+			if(stats_params()$network_preview == TRUE &
+			   requireNamespace("networkD3", quietly = TRUE) == TRUE &
+			   is.null(computed_data()$network_obj) == FALSE) {
+				#
 				networkD3::forceNetworkOutput(
 					"result_network",
-					width = "100%"#,
-					#height = "700px"
+					width = "100%",
+					height = "700px"
 				)
 			} else {
 				plotOutput(
@@ -1194,11 +1199,13 @@ make_server = function(config_default_values) {
 
 
 		# interactive BCN network
-		output$result_network = networkD3::renderForceNetwork({
-			req(computed_data())
-			req(computed_data()$network_obj)
-			visualize_network(computed_data()$network_obj)
-		})
+		if(requireNamespace("networkD3", quietly = TRUE)) {
+			output$result_network = networkD3::renderForceNetwork({
+				req(computed_data())
+				req(computed_data()$network_obj)
+				visualize_network(computed_data()$network_obj)
+			})
+		}
 
 
 		## populate the VISUALIZATION tab on main screen

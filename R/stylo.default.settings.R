@@ -12,7 +12,7 @@ passed_arguments = list(...)
 
 
 # NOTE: take care of NULL values: so far they are not outputted at all!
-# solution to be implemented:
+# solution:
 #
 #stylo_default_settings = function(...) {
 #
@@ -36,7 +36,7 @@ passed_arguments = list(...)
 #    return(active_variables)
 #}
 
-
+network_preview = TRUE
 
 
 #######  TEXT- AND LANGUAGE-DEPENDENT SETTINGS  ####################
@@ -277,7 +277,7 @@ concise_config = FALSE
 # wrong language!
 
 use.existing.freq.tables = FALSE
-use_freqs_filename = "frequencies.txt"
+reuse_freqs_filename = "frequencies.txt"
 
 # Some people like to see what's going on, and to be able to revise/edit
 # the list of words for analysis. To meet their wishes, the script
@@ -288,7 +288,7 @@ use_freqs_filename = "frequencies.txt"
 # and makes sure that the wordlist is loaded from there.
 
 use.existing.wordlist = FALSE
-use_features_filename = "features.txt"
+reuse_features_filename = "features.txt"
 
 # Otherwise, select files manually.
 
@@ -376,7 +376,7 @@ network = TRUE
 
 # Output format: either one table (edges), or two (edges and nodes);
 # "edges" | "both"
-network.tables = "edges"
+network.tables = "both"
 
 # When "undirected" type of network is chosen (default), then the connections 'from'
 # and 'to' are counted together (they are neither distinguished nor differentiated).

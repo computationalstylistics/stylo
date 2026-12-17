@@ -198,7 +198,7 @@ pca_scaling = variables$pca_scaling
 
 # variables not available on GUI (yet)
 
-# a. linkage algorighm
+# a. linkage algorithm
 linkage = variables$linkage
 
 # b. network analysis support
@@ -313,17 +313,24 @@ all.connections = 0
 
 
 
-
 # Is custom title requested? If yes, use it
-if(is.null(custom.graph.title) == FALSE) {
-        # but first, a tiny sanitizing is needed
-        graph.title = as.character(custom.graph.title)[1]
-        graph.main.title = graph.title
+if(custom.graph.title == "") {
+	graph_title = basename(getwd())
 } else {
-        # otherwise, assign the current working directory name
-        graph.title = basename(getwd())
-        graph.main.title = graph.title
+        graph_title = as.character(custom.graph.title)[1]
 }
+
+
+## Is custom title requested? If yes, use it
+#if(is.null(custom.graph.title) == FALSE) {
+#        # but first, a tiny sanitizing is needed
+#        graph.title = as.character(custom.graph.title)[1]
+#        graph.main.title = graph.title
+#} else {
+#        # otherwise, assign the current working directory name
+#        graph.title = basename(getwd())
+#        graph.main.title = graph.title
+#}
 
 
 
@@ -1285,7 +1292,7 @@ if(analysis.type == "CA") {
 	plot_obj = list(
 		plot_type = "dendrogram",
 		plot_data = dendrogram_with_colors,
-		title = graph.main.title,
+		title = graph_title,
 		#subtitle = graph.subtitle,
 		dendro_horizontal = dendrogram.layout.horizontal)
 	class(plot_obj) = "stylo_plot"
@@ -1350,7 +1357,7 @@ if(analysis.type == "MDS") {
 		plot_type = "MDS",
 		plot_data = mds.results,
 		plot_colors =  colors.of.pca.graph,
-		title = graph.main.title,
+		title = graph_title,
 		subtitle = graph.subtitle,
 		add_to_margins = add.to.margins,
 		label_offset = label.offset,
@@ -1463,7 +1470,7 @@ if(analysis.type == "PCA") {
 		plot_data = pca.results,
 		pca_flavor = pca.visual.flavour,
 		plot_colors =  colors.of.pca.graph,
-		title = graph.main.title,
+		title = graph_title,
 		subtitle = graph.subtitle, #paste(PC1_lab, "\n", graph.subtitle, sep=""),
 		add_to_margins = add.to.margins,
 		label_offset = label.offset)
@@ -1633,7 +1640,7 @@ if(ngram.size > 1) {
   }
   #
 if(titles.on.graphs == TRUE) {
-  graph.main.title = paste(graph.title, "\n", name.of.the.method)
+  graph.main.title = paste(graph_title, "\n", name.of.the.method)
   if(analysis.type == "BCT") {
       graph.subtitle = paste(mfw.info," MF",toupper(analyzed.features)," ",ngram.value," Culled @ ",culling.info,"%\n",
                     pronouns.info," ",distance.name.on.graph," Consensus ",consensus.strength," ",start.at.info, sep="")
@@ -1931,7 +1938,7 @@ if(analysis.type == "BCT") {
 		plot_type = "BCT",
 		plot_data = consensus_tree,
 		plot_colors = colors.of.pca.graph,
-		title = graph.main.title,
+		title = graph_title,
 		subtitle = graph.subtitle)
 	class(plot_obj) = "stylo_plot"
 
