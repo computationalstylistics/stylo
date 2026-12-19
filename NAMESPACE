@@ -51,6 +51,8 @@ export(
   make.ngrams,
   make.samples,
   make.table.of.frequencies,
+  network_bcn,
+  network_visualize,
   oppose,
   parse.corpus,
   parse.pos.tags,
@@ -72,7 +74,6 @@ export(
   txt.to.features,
   txt.to.words.ext,
   txt.to.words,
-  visualize_network,
   zeta.chisquare,
   zeta.craig,
   zeta.eder

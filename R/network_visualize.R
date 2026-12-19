@@ -1,4 +1,4 @@
-visualize_network = function(network_data, ...) {
+network_visualize = function(network_data, ...) {
 
     if(!requireNamespace("networkD3", quietly = TRUE)) {
         stop(

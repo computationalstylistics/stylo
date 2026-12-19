@@ -376,7 +376,9 @@ network = TRUE
 
 # Output format: either one table (edges), or two (edges and nodes);
 # "edges" | "both"
+#
 network.tables = "both"
+network_output = "edges"
 
 # When "undirected" type of network is chosen (default), then the connections 'from'
 # and 'to' are counted together (they are neither distinguished nor differentiated).

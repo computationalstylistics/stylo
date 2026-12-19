@@ -204,7 +204,8 @@ linkage = variables$linkage
 # b. network analysis support
 network = variables$network
 network.tables = variables$network.tables
-network.type = variables$network.type
+network.type = variables$network.type             # <- delete in due time
+network_output = variables$network_output 
 linked.neighbors = variables$linked.neighbors
 edge.weights = variables$edge.weights
 
@@ -321,16 +322,7 @@ if(custom.graph.title == "") {
 }
 
 
-## Is custom title requested? If yes, use it
-#if(is.null(custom.graph.title) == FALSE) {
-#        # but first, a tiny sanitizing is needed
-#        graph.title = as.character(custom.graph.title)[1]
-#        graph.main.title = graph.title
-#} else {
-#        # otherwise, assign the current working directory name
-#        graph.title = basename(getwd())
-#        graph.main.title = graph.title
-#}
+
 
 
 
@@ -1018,19 +1010,13 @@ message("culling @ ", current.culling, "\t", "available features (words) ",
 
 
 # #################################################
-# z-scores calcutations
+# z-scores calculations
 # #################################################
 
 #if((analysis.type == "CA") || (analysis.type == "BCT") || (analysis.type == "MDS")){
 if(analysis.type != "PCA"){
   # calculating z-scores (a message on the screen)
   message("Calculating z-scores... \n")
-  # Entropy distance: experimental, but entirely available yet
-  # (the results do not really differ than for typical word frequencies)
-  #
-  #A = t(t(table.with.all.freqs + 1) / colSums(table.with.all.freqs + 1))
-  #B =t(t(log(table.with.all.freqs + 2)) / -(colSums(A * log(A))))
-  #table.with.all.freqs = B
   #
   # calculating z-scores
   table.with.all.zscores = scale(table.with.all.freqs)
@@ -1225,7 +1211,11 @@ colors.of.pca.graph = assign.plot.colors(labels = groups,
 name.of.the.method = ""
 short.name.of.the.method = ""
 mfw.info = mfw
+
+# NOTE: temporary
 plot.current.task = function() {NULL}
+
+plot_current_task = function() {NULL}
 
 # getting rid of redundant start.at information
   if(start.at == 1) {
@@ -1298,7 +1288,7 @@ if(analysis.type == "CA") {
 	class(plot_obj) = "stylo_plot"
 
 	# plotting as a wrapper, to be used on-screen and to save
-	plot.current.task = function(...) {
+	plot_current_task = function(...) {
 		# tweak the margins of the plot
 		par(mar = dendrogram.margins)
 		plot(plot_obj, ...)
@@ -1308,24 +1298,6 @@ if(analysis.type == "CA") {
 
 }
 
-#  # the following task will be plotted
-#  plot.current.task = function(){
-#    par(mar=dendrogram.margins)
-#        # neighbor joining clustering algorithm needs a different call:
-#        if(linkage == "nj") {
-#          plot(nj(distance.table), font=1, tip.color = colors.of.pca.graph)
-#        # any other linkage algorithm is produced by hclust()
-#        } else {
-#         # finally, ploting the whole stuff
-#          plot(dendrogram_with_colors, main = graph.main.title,
-#                 horiz = dendrogram.layout.horizontal)
-#          if(dendrogram.layout.horizontal == TRUE) {
-#                 title(sub = graph.subtitle)
-#          } else {
-#                  title(sub = graph.subtitle, outer = TRUE, line = -1)
-#          }
-#        }
-#    }
 
 
 
@@ -1365,7 +1337,7 @@ if(analysis.type == "MDS") {
 	class(plot_obj) = "stylo_plot"
 
 	# plotting as a wrapper, to be used on-screen and to save
-	plot.current.task = function(...) {
+	plot_current_task = function(...) {
 		plot(plot_obj, ...)
 	}
 
@@ -1373,33 +1345,6 @@ if(analysis.type == "MDS") {
 
 
 
-## define the plotting function needed:
-#  plot.current.task = function(){
-#    if(text.id.on.graphs == "points" || text.id.on.graphs == "both") {
-#      plot(xy.coord, type = "p",
-#           ylab = "", xlab = "",
-#           xlim = plot.area[[1]], ylim = plot.area[[2]],
-#           main = graph.main.title,
-#           sub = graph.subtitle,
-#           col = colors.of.pca.graph,
-#           lwd = plot.line.thickness)
-#      }
-#    if(text.id.on.graphs == "labels") {
-#      plot(xy.coord, type = "n",
-#           ylab = "", xlab = "",
-#           xlim = plot.area[[1]], ylim = plot.area[[2]],
-#           main = graph.main.title,
-#           sub = graph.subtitle,
-#           col = colors.of.pca.graph,
-#           lwd = plot.line.thickness)
-#      }
-#    if(text.id.on.graphs == "labels" || text.id.on.graphs == "both") {
-#      text(label.coord, rownames(label.coord), col=colors.of.pca.graph)
-#      }
-#    axis(1, lwd = plot.line.thickness)
-#    axis(2, lwd = plot.line.thickness)
-#    box(lwd = plot.line.thickness)
-#  }
 
 
 
@@ -1410,25 +1355,9 @@ if(analysis.type == "tSNE") {
     message("If you're looking at this, perhaps tSNE is worth restoring?")
 }
 
-#if(analysis.type == "tSNE") {
-#    # set some string information variables
-#    name.of.the.method = "t-Distributed Stochastic Neighbor Embedding"
-#    short.name.of.the.method = "t-SNE"
-#    distance.name.on.file = "tSNE"
-#    distance.name.on.graph = "t-SNE"
-#    plot.current.task = function(){
-#        ecb = function(x,y){
-#            if(titles.on.graphs == TRUE) {
-#                graph.main.title = paste(graph.title,"\nt-SNE visualisation")
-#            } else {
-#                graph.main.title = ""
-#            }
-#            plot(x, t='n', main = graph.main.title, xlab = "", ylab = "", yaxt = "n", xaxt = "n")
-#            text(x, rownames(table.with.all.freqs[,1:mfw]), cex = 0.3)
-#        }
-#    tsne(X = table.with.all.freqs[,1:mfw], initial_dims = 50, epoch_callback = ecb, perplexity = 50, max_iter = 2000)
-#    }
-#}
+
+
+
 
 
 
@@ -1469,7 +1398,7 @@ if(analysis.type == "PCA") {
 		plot_type = "PCA",
 		plot_data = pca.results,
 		pca_flavor = pca.visual.flavour,
-		plot_colors =  colors.of.pca.graph,
+		plot_colors = colors.of.pca.graph,
 		title = graph_title,
 		subtitle = graph.subtitle, #paste(PC1_lab, "\n", graph.subtitle, sep=""),
 		add_to_margins = add.to.margins,
@@ -1477,129 +1406,10 @@ if(analysis.type == "PCA") {
 	class(plot_obj) = "stylo_plot"
 
 	# plotting as a wrapper, to be used on-screen and to save
-	plot.current.task = function(...) {
+	plot_current_task = function(...) {
 		plot(plot_obj, ...)
 	}
-
 }
-
-
-#if(analysis.type == "PCA" || analysis.type == "PCV" || analysis.type == "PCR") {
-#  name.of.the.method = "Principal Components Analysis"
-#  short.name.of.the.method = "PCA"
-#  distance.name.on.file = "PCA"
-#  if(analysis.type == "PCV") {
-#    pca.results = prcomp(table.with.all.freqs[,1:mfw])
-#    distance.name.on.graph = "Covariance matrix"
-#  } else {
-#    pca.results = prcomp(table.with.all.freqs[,1:mfw], scale=TRUE)
-#    distance.name.on.graph = "Correlation matrix"
-#  }
-
-
-# # prepares Principal Components Analysis (PCA) for plotting
-# if(analysis.type == "PCV" || analysis.type == "PCR") {
-#   # set some string information variables
-#   name.of.the.method = "Principal Components Analysis"
-#   short.name.of.the.method = "PCA"
-#   distance.name.on.file = "PCA"
-#   if(analysis.type == "PCV") {
-#     pca.results = prcomp(table.with.all.freqs[,1:mfw])
-#     distance.name.on.graph = "Covariance matrix"
-#   } else if(analysis.type == "PCR") {
-#     pca.results = prcomp(table.with.all.freqs[,1:mfw], scale=TRUE)
-#     distance.name.on.graph = "Correlation matrix"
-#   }
-#   # get the variation explained by the PCs:
-#   expl.var = round(((pca.results$sdev^2) / sum(pca.results$sdev^2) * 100), 1)
-#   PC1_lab = paste("PC1 (", expl.var[1], "%)", sep="")
-#   PC2_lab = paste("PC2 (", expl.var[2], "%)", sep="")
-
-#   # prepare the xy coordinates, add the margins, add the label offset
-#   xy.coord = pca.results$x[,1:2]
-#   if(text.id.on.graphs == "both") {
-#     label.coord = cbind(pca.results$x[,1],(pca.results$x[,2] + (0.01*label.offset*
-#                       abs(max(pca.results$x[,2]) - min(pca.results$x[,2])))))
-#     } else {
-#     label.coord = xy.coord
-#     }
-#   plot.area = define.plot.area(pca.results$x[,1], pca.results$x[,2],
-#                                xymargins = add.to.margins,
-#                                v.offset = label.offset)
-#   # define the plotting function needed:
-#   plot.current.task = function(){
-#     if (pca.visual.flavour == "classic"){
-#       if(text.id.on.graphs == "points" || text.id.on.graphs == "both") {
-#         plot(xy.coord,
-#              type = "p",
-#              xlim = plot.area[[1]], ylim = plot.area[[2]],
-#              xlab = "", ylab = PC2_lab,
-#              main = graph.main.title, sub = paste(PC1_lab, "\n", graph.subtitle),
-#              col = colors.of.pca.graph,
-#              lwd = plot.line.thickness)
-#       }
-#       if(text.id.on.graphs == "labels") {
-#         plot(xy.coord,
-#              type = "n",
-#              xlim = plot.area[[1]], ylim = plot.area[[2]],
-#              xlab = "", ylab = PC2_lab,
-#              main = graph.main.title, sub = paste(PC1_lab, "\n", graph.subtitle),
-#              col = colors.of.pca.graph,
-#              lwd = plot.line.thickness)
-#       }
-#       abline(h=0, v=0, col = "gray60",lty=2)
-#       if(text.id.on.graphs == "labels" || text.id.on.graphs == "both") {
-#         text(label.coord, rownames(pca.results$x), col = colors.of.pca.graph)
-#       }
-#       axis(1, lwd = plot.line.thickness)
-#       axis(2, lwd = plot.line.thickness)
-#       box(lwd = plot.line.thickness)
-#     } else if(pca.visual.flavour == "loadings"){
-#       biplot(pca.results,
-#              col=c("grey70", "black"),
-#              cex=c(0.7, 1), xlab = "",
-#              ylab = PC2_lab,
-#              main = paste(graph.main.title, "\n\n", sep=""),
-#              sub = paste(PC1_lab, "\n", graph.subtitle, sep=""), var.axes = FALSE)
-#     } else if(pca.visual.flavour == "technical"){
-#       layout(matrix(c(1,2), 2, 2, byrow = TRUE), widths=c(3,1))
-#       biplot(pca.results, col=c("black", "grey40"), cex=c(1, 0.9), xlab="", ylab=PC2_lab, main=paste(graph.main.title, "\n\n", sep=""), sub=paste(PC1_lab,"\n",graph.subtitle, sep=""),var.axes=FALSE)
-#       abline(h=0, v=0, col = "gray60",lty=3)
-#       # add the subpanel to the right
-#       row = mat.or.vec(nc = ncol(pca.results$x), nr = 1)
-#       for (i in 1:ncol(row)){row[,i] = "grey45"}
-#       # paint the first two PCS black -- i.e. the ones actually plotted
-#       row[,1] = "black"
-#       row[,2] = "black"
-#       barplot(expl.var, col = row, xlab = "Principal components", ylab = "Proportion of variance explained (in %)")
-#       # set a horizontal dashed line, indicating the psychological 5% barrier
-#       abline(h = 5, lty = 3)
-#     } else if(pca.visual.flavour == "symbols"){
-#       # determine labels involved
-#       labels = c()
-#       for (c in rownames(pca.results$x)){
-#         labels = c(labels, gsub("_.*", "", c))
-#       }
-#       COOR = data.frame(pca.results$x[,1:2], LABEL = labels, stringsAsFactors = TRUE)
-#       labels = c(levels(COOR$LABEL))
-#       # visualize
-#       sps = trellis.par.get("superpose.symbol")
-#       sps$pch = 1:length(labels)
-#       trellis.par.set("superpose.symbol", sps)
-#       ltheme = canonical.theme(color = FALSE)
-#       lattice.options(default.theme = ltheme)
-#       pl = xyplot(data = COOR, x = PC2~PC1, xlab = paste(PC1_lab, "\n", graph.subtitle, sep = ""), ylab = PC2_lab, groups = COOR$LABEL, sub = "", key = list(columns = 2, text = list(labels), points = Rows(sps, 1:length(labels))),
-#              panel = function(x, ...){
-#                  panel.xyplot(x, ...)
-#                  panel.abline(v = 0, lty = 3)
-#                  panel.abline(h = 0, lty = 3)
-#              })
-#       plot(pl)
-#     }
-#   }
-# }
-
-
 
 
 
@@ -1674,46 +1484,7 @@ if(is.character(custom.graph.filename) == TRUE &
 }
 
 
-# #################################################
-# plotting
-# #################################################
 
-# The core code for the graphic output (if bootstrap consensus tree
-# is specified, the plot will be initiated later)
-if(analysis.type != "BCT") {
-  if(display.on.screen == TRUE) {
-    plot.current.task()
-    }
-  if(write.pdf.file == TRUE) {
-    pdf(file = paste(graph.filename,"_%03d",".pdf",sep=""),
-            width=plot.custom.width,height=plot.custom.height,
-            pointsize=plot.font.size)
-    plot.current.task()
-    dev.off()
-    }
-  if(write.jpg.file == TRUE) {
-    jpeg(filename = paste(graph.filename,"_%03d",".jpg",sep=""),
-            width=plot.custom.width,height=plot.custom.height,
-            units="in",res=300,pointsize=plot.font.size)
-    plot.current.task()
-    dev.off()
-    }
-  if(write.svg.file == TRUE) {
-    svg(filename = paste(graph.filename,"_%03d",".svg",sep=""),
-            width=plot.custom.width,height=plot.custom.height,
-            pointsize=plot.font.size)
-    plot.current.task()
-    dev.off()
-    }
-  if(write.png.file == TRUE) {
-    png(filename = paste(graph.filename,"_%03d",".png",sep=""),
-            width=plot.custom.width,height=plot.custom.height,
-            units="in",res=300,pointsize=plot.font.size)
-    plot.current.task()
-    dev.off()
-    }
-}
-##################################################
 
 
 # writing distance table(s) to a file (if an appropriate option has been chosen)
@@ -1771,35 +1542,14 @@ if(save.analyzed.freqs == TRUE) {
 # network analysis, stage I: preparing edges/nodes
 ##############################################
 
-#if((exists("distance.table") == TRUE) & (network == TRUE)) {
-if((exists("distance.table") == TRUE) & analysis.type == "BCN") {
-  distances = distance.table
-  # next, we need to create an empty matrix of the same size as the dist table
-  connections = matrix(data = 0, nrow = length(distances[,1]), ncol = length(distances[1,]))
-  # iterate over the rows of dist matrix to retrieve subsequent nearest neighbors
-  for(i in 1: length(distances[,1])) {
-    # establish a link between two nearest neighbors by assigning 3,
-    # 2nd runner-up will get 2, and 3rd runner-up will get 1
-    # original implementation:
-    #connections[i,(order(distances[i,])[2])] = 3
-    #connections[i,(order(distances[i,])[3])] = 2
-    #connections[i,(order(distances[i,])[4])] = 1
-    #
-    for(k in 1:linked.neighbors) {
-      connections[i,(order(distances[i,])[k+1])] = linked.neighbors - k + 1
-    }
-  }
-  # optionally, apply a transformation function to the links' weights
-  if(edge.weights == "quadratic") {
-    connections = connections^2
-  } else if(edge.weights == "log") {
-    connections = log(connections +1)
-  }
-all.connections = all.connections + connections
+if(analysis.type == "BCN" & exists("distance.table")) {
+	# run the function converting dist to network
+	consensus_network = network_bcn(dist_table = distance.table,
+					linked_neighbors = linked.neighbors,
+					edge_influence = edge.weights)
+	# add the current network to the networks form previous iterations
+	all.connections = all.connections + consensus_network
 }
-##############################################
-##############################################
-
 
 
 
@@ -1819,109 +1569,12 @@ message(" ")
 
 
 
+## finally, removing the network if it does not really exist
+#if(length(all.connections) == 1) {
+# rm(all.connections)
+#}
 
-######################################################
-######################################################
-# network analysis, stage II: preparing a list of edges
 
-#if((exists("distance.table") == TRUE) & (network == TRUE)) {
-if((exists("distance.table") == TRUE) & analysis.type == "BCN") {
-  rownames(all.connections) = rownames(distances)
-  colnames(all.connections) = colnames(distances)
-
-  if(network.tables == "edges") {
-    # only one table (list of edges) will be created;
-    # the simplest way to get a network in Gephi
-    edges = c()
-    for(i in 1:(length(all.connections[,1])) ) {
-      for(j in 1:(length(all.connections[1,])) ) {
-        from = rownames(all.connections)[i]
-        to = colnames(all.connections)[j]
-        if(network.type == "undirected") {
-          # undirected, i.e. links "to" and "from" are summarized;
-          # it means that possible bias is partialy overcome
-          weight = all.connections[i,j] + all.connections[j,i]
-          current.row = c(from, to, weight, "undirected")
-        } else {
-          # directed: it matters whether a given sample points or is poited
-          weight = all.connections[i,j]
-          current.row = c(from, to, weight, "directed")
-        }
-        # if there is a connection, record it in a common table
-        if(weight > 0) {
-          edges = rbind(edges, current.row)
-        }
-      }
-    }
-    #
-    # assigning column names and row names
-    colnames(edges) = c("Source", "Target", "Weight", "Type")
-    rownames(edges) = c(1:length(edges[,1]))
-    # for some reason, the table has to be explicitly declared
-    edges = as.data.frame(edges)
-    # preparing a file name
-    edges.filename = paste(graph.filename, "EDGES.csv", sep = "")
-    # writing to a file
-    write.csv(edges, file = edges.filename, quote = FALSE, row.names = FALSE)
-    #
-    #
-  } else {
-    # two tables (list of edges, list of nodes) will be created;
-    # this can be used with Gephi, and it is potentially more flexible
-    edges = c()
-    for(i in 1:(length(all.connections[,1])) ) {
-      for(j in 1:(length(all.connections[1,])) ) {
-        from = c(1:length(rownames(all.connections)))[i]
-        to = c(1:length(colnames(all.connections)))[j]
-        if(network.type == "undirected") {
-          # undirected, i.e. links "to" and "from" are summarized;
-          # it means that possible bias is partialy overcome
-          weight = all.connections[i,j] + all.connections[j,i]
-          # a trick to start counting naming the nodes from 0
-          current.row = c(from -1, to -1, weight, "undirected")
-        } else {
-          # directed: it matters whether a given sample points or is poited
-          weight = all.connections[i,j]
-          # a trick to start counting naming the nodes from 0
-          current.row = c(from -1, to -1, weight, "directed")
-        }
-        # if there is a connection, record it in a common table
-        if(weight > 0) {
-          edges = rbind(edges, current.row)
-        }
-      }
-    }
-    #
-    # assigning column names and row names
-    colnames(edges) = c("Source", "Target", "Weight", "Type")
-    rownames(edges) = c(1:length(edges[,1]))
-    # for some reason, the table has to be explicitly declared
-    edges = as.data.frame(edges, stringsAsFactors = FALSE)
-    #
-    # preparing the table of nodes
-    node.id = c(1:length(rownames(all.connections))) -1
-    node.names = rownames(all.connections)
-    node.classes = gsub("_.*","",node.names)
-    node.classes.numeric = as.numeric(factor(gsub("_.*", "", node.names)))
-    nodes = cbind(node.id, node.names, node.classes, node.classes.numeric)
-    colnames(nodes) = c("Id", "Label", "Classes", "Group")
-    nodes = as.data.frame(nodes, stringsAsFactors = FALSE)
-    #
-    # preparing a file name (edges)
-    edges.filename = paste(graph.filename, "EDGES.csv", sep = "")
-    # writing to a file (edges)
-    write.csv(edges, file = edges.filename, quote = FALSE, row.names = FALSE)
-    # preparing a file name (nodes)
-    nodes.filename = paste(graph.filename, "NODES.csv", sep = "")
-    # writing to a file (nodes)
-    write.csv(nodes, file = nodes.filename, quote = FALSE, row.names = FALSE)
-  }
-}
-
-# finally, removing the network if it does not really exist
-if(length(all.connections) == 1) {
- rm(all.connections)
-}
 ######################################################
 ######################################################
 
@@ -1943,28 +1596,75 @@ if(analysis.type == "BCT") {
 	class(plot_obj) = "stylo_plot"
 
 
-
-
-# as above, the task to be plotted is saved as a function
-if(length(bootstrap.list) <= 2) {
-  message("\n\nSORRY, BUT YOU ARE EXPECTING TOO MUCH...!\n",
-  "There should be at least 3 iterations to make a consensus tree\n")
-  } else {
-#  plot.current.task = function(){
-#        plot(consensus(bootstrap.list, p=consensus.strength),
-#           type="u",
-#           font=1,
-#           lab4ut="axial",
-#           tip.color = colors.of.pca.graph)
-#        title (main = graph.main.title)
-#        title (sub = graph.subtitle) }
-
-
-
-	# plotting as a wrapper, to be used on-screen and to save
-	plot.current.task = function(...) {
-		plot(plot_obj, ...)
+	# as above, the task to be plotted is saved as a function
+	if(length(bootstrap.list) <= 2) {
+		message("\n\nSORRY, BUT YOU ARE EXPECTING TOO MUCH...!\n",
+			"There should be at least 3 iterations to make a consensus tree\n")
+	} else {
+		# plotting as a wrapper, to be used on-screen and to save
+		plot_current_task = function(...) {
+			plot(plot_obj, ...)
+		}
 	}
+}
+
+
+
+
+
+
+if(analysis.type == "BCN") {
+
+	# get final list of nodes and edges
+	network_data = network_to_edges(all.connections)
+
+	# visualization data
+	network_obj = list(
+		nodes = network_data$nodes,
+		edges = network_data$edges
+	)
+
+	# plot data (non-existent here)
+	plot_obj = NULL
+
+} else {
+	network_obj = NULL
+}
+
+
+
+# BUG: this name is temporary!!!
+task_name = "TMP"
+
+
+# save network for Gephi
+if(network_output == "edges" & exists("network_data")) {
+
+	filename_edges = paste(task_name, "_EDGES.csv", sep = "")
+	write.csv(network_data$combined,
+		  file = filename_edges,
+		  quote = FALSE,
+		  row.names = FALSE
+	)
+}
+if(network_output == "both"  & exists("network_data")) {
+
+	filename_nodes = paste(task_name, "_NODES.csv", sep = "")
+	filename_edges = paste(task_name, "_EDGES.csv", sep = "")
+	write.csv(network_data$nodes,
+		  file = filename_nodes,
+		  quote = FALSE,
+		  row.names = FALSE)
+	write.csv(network_data$edges,
+		  file = filename_edges,
+		  quote = FALSE,
+		  row.names = FALSE
+	)
+}
+
+
+
+
 
 
 
@@ -1974,59 +1674,36 @@ if(length(bootstrap.list) <= 2) {
 # the same lines above. Instead of blaming us, write better code yourself
 # and let us know.
   if(display.on.screen == TRUE) {
-    plot.current.task()
+    plot_current_task()
     }
   if(write.pdf.file == TRUE) {
     pdf(file = paste(graph.filename,"_%03d",".pdf",sep=""),
          width=plot.custom.width,height=plot.custom.height,
          pointsize=plot.font.size)
-    plot.current.task()
+    plot_current_task()
     dev.off()
     }
   if(write.jpg.file == TRUE) {
     jpeg(filename = paste(graph.filename,"_%03d",".jpg",sep=""),
          width=plot.custom.width,height=plot.custom.height,
          units="in",res=300,pointsize=plot.font.size)
-    plot.current.task()
+    plot_current_task()
     dev.off()
     }
   if(write.svg.file == TRUE) {
     svg(filename=paste(graph.filename,"_%03d",".svg",sep=""),
          width=plot.custom.width,height=plot.custom.height,
          pointsize=plot.font.size)
-    plot.current.task()
+    plot_current_task()
     dev.off()
     }
   if(write.png.file == TRUE) {
     png(filename = paste(graph.filename,"_%03d",".png",sep=""),
          width=plot.custom.width,height=plot.custom.height,
          units="in",res=300,pointsize=plot.font.size)
-    plot.current.task()
+    plot_current_task()
     dev.off()
     }
-}}
-
-
-
-
-
-
-if(analysis.type == "BCN") {
-
-	# visualization data (non-existent here)
-	# wrapping into an object of the class "stylo_plot"
-	plot_obj = NULL
-
-	# network data
-	network_obj = list(
-		nodes = nodes,
-		edges = edges
-	)
-
-} else {
-	network_obj = NULL
-}
-
 
 
 

@@ -1203,19 +1203,9 @@ make_server = function(config_default_values) {
 			output$result_network = networkD3::renderForceNetwork({
 				req(computed_data())
 				req(computed_data()$network_obj)
-				visualize_network(computed_data()$network_obj)
+				network_visualize(computed_data()$network_obj)
 			})
 		}
-
-
-		## populate the VISUALIZATION tab on main screen
-		#output$result_plot = renderPlot({
-		#	req(computed_data())
-		#	par(pty = "s")  # </- this is probably not needed
-		#	#plot(computed_data()$plot_obj)
-		#	plot(computed_data())
-		#}, height = function() session$clientData$output_result_plot_width)
-
 	}
 }
 

@@ -1,7 +1,7 @@
 ## 'stylo' news ##
 
 
-### version 0.7.92, 2026/12/15
+### version 0.7.93, 2026/12/19
   * unified output for both plots and networks!
 
 

@@ -17,7 +17,7 @@ plot.stylo.results = function(x, ...) {
 	}
 
 	if(!is.null(x$network_obj)) {
-		return(visualize_network(x$network_obj, ...))
+		return(network_visualize(x$network_obj, ...))
 	}
 
 	stop("Nothing to plot")

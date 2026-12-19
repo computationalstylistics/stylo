@@ -191,7 +191,7 @@ plot.stylo_plot = function(x, ...) {
 
         label_coord = cbind(x$plot_data$x[, 1], (x$plot_data$x[, 2] + 
             (0.01 * x$label_offset *
-            abs(max(pca.results$x[,2]) - min(pca.results$x[,2])))))
+            abs(max(x$plot_data$x[,2]) - min(x$plot_data$x[,2])))))
         text(label_coord, 
             rownames(x$plot_data$x[, 1:2]), 
             col = x$plot_colors)
