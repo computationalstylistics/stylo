@@ -722,7 +722,7 @@ workspace_ui = function(id, config) {
 			      ),
 		conditionalPanel(
 				 condition = sprintf(
-						     "inpu:t['%s'] === true",
+						     "input['%s'] === true",
 						     ns("save_analyzed_freqs")
 						     ),
 				 textInput(
